@@ -1,8 +1,5 @@
 # Brunner EOS 7 for Home Assistant (unofficial)
 
-[![Open your Home Assistant instance and open this repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=brewing8309&repository=hacs-eos7&category=integration)
-[![Open your Home Assistant instance and start setting up the integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=eos7)
-
 Home Assistant custom integration that reads live values from a **Brunner EOS 7**
 wood stove controller over your local network. It uses the library
 [pyeos7](https://github.com/brewing8309/pyeos7) and talks directly to the
@@ -34,9 +31,10 @@ against a live stove.
 
 ### HACS (custom repository)
 
-Click the first button at the top of this page (“Open your Home Assistant
-instance…”) to add the repository to HACS directly, then **Download** and restart
-Home Assistant. Or manually:
+[![Open your Home Assistant instance and open this repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=brewing8309&repository=hacs-eos7&category=integration)
+
+The button adds this repository to HACS in your Home Assistant. Then click
+**Download** and restart Home Assistant. Or manually:
 
 1. HACS → ⋮ → **Custom repositories**
 2. Repository `https://github.com/brewing8309/hacs-eos7`, type **Integration** → **Add**
@@ -52,7 +50,9 @@ The integration installs `pyeos7` automatically from its GitHub release.
 
 ## Setup
 
-Click the second button at the top of this page, or go to
+[![Open your Home Assistant instance and start setting up the integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=eos7)
+
+The button starts the setup in your Home Assistant. Or go to
 **Settings → Devices & services → Add integration → Brunner EOS 7 (unofficial)**,
 then enter the controller's IP address (port 5434 is the default). The connection
 and login are tested before the entry is created.
