@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Any
 
@@ -46,6 +47,13 @@ class Eos7Sensor:
     device_class: SensorDeviceClass | None
     state_class: SensorStateClass | None
     builtin: bool
+
+    @property
+    def precision(self) -> int:
+        """Decimal places implied by the factor (0.1 -> 1, 0.01 -> 2, 1 -> 0)."""
+        if self.factor <= 0 or self.factor >= 1:
+            return 0
+        return min(6, max(0, math.ceil(-math.log10(self.factor) - 1e-9)))
 
     def convert(self, raw: int) -> float | None:
         """Scale a raw value; ``None`` if a temperature probe is not connected."""

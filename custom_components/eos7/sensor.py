@@ -47,6 +47,7 @@ class Eos7SensorEntity(CoordinatorEntity[Eos7Coordinator], SensorEntity):
         self._attr_native_unit_of_measurement = sensor.unit
         self._attr_device_class = sensor.device_class
         self._attr_state_class = sensor.state_class
+        self._attr_suggested_display_precision = sensor.precision
         node, module, instance, para = sensor.address
         self._attr_extra_state_attributes = {
             "address": f"{node}/{module}.{instance}.{para}"

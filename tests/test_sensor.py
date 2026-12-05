@@ -71,6 +71,9 @@ async def test_sensors(hass: HomeAssistant, fake_gecan) -> None:
     assert hass.states.get(_eid(hass, "t4")).state == STATE_UNAVAILABLE  # sentinel 13500
     bat = hass.states.get(_eid(hass, "battery_voltage"))
     assert float(bat.state) == 7.8 and bat.attributes["device_class"] == "voltage"
+    reg = er.async_get(hass)
+    prec = reg.async_get(_eid(hass, "battery_voltage")).options["sensor"]
+    assert prec["suggested_display_precision"] == 1
     custom = hass.states.get(_eid(hass, "custom_abc12345"))
     assert float(custom.state) == 25.0
     assert "state_class" not in custom.attributes
@@ -106,3 +109,13 @@ async def test_options_change_removes_entities(hass: HomeAssistant, fake_gecan) 
     reg = er.async_get(hass)
     ids = {e.unique_id for e in er.async_entries_for_config_entry(reg, entry.entry_id)}
     assert ids == {"192.0.2.24:5434_boiler"}
+
+
+def test_precision_from_factor() -> None:
+    from custom_components.eos7.models import BUILTIN, custom_sensor
+
+    assert BUILTIN["boiler"].precision == 1
+    assert BUILTIN["prozk2"].precision == 0
+    base = {**CUSTOM}
+    for factor, expected in ((1.0, 0), (0.1, 1), (0.01, 2), (0.5, 1), (10, 0)):
+        assert custom_sensor({**base, "factor": factor}).precision == expected
