@@ -1,0 +1,152 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Brunner EOS 7 verbinden",
+        "description": "Inoffiziell, nur lesend. Der Regler muss im LAN erreichbar sein; die Uhr von Home Assistant muss stimmen (Login-Schlüssel hängt an der UTC-Stunde).",
+        "data": {
+          "host": "Host / IP",
+          "port": "Port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Keine Verbindung zum Regler.",
+      "invalid_auth": "Login abgelehnt. Systemuhr (UTC) prüfen.",
+      "unknown": "Unerwarteter Fehler."
+    },
+    "abort": {
+      "already_configured": "Dieser Regler ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "EOS 7 konfigurieren",
+        "menu_options": {
+          "settings": "Allgemeine Einstellungen",
+          "builtin": "Eingebaute Sensoren",
+          "add_custom": "Eigenen Parameter hinzufügen",
+          "add_from_lexicon": "Parameter aus Lexikon hinzufügen",
+          "edit_custom": "Eigenen Parameter bearbeiten",
+          "remove_custom": "Eigenen Parameter entfernen",
+          "save": "Speichern und schließen"
+        }
+      },
+      "settings": {
+        "title": "Allgemeine Einstellungen",
+        "data": {
+          "scan_interval": "Abfrageintervall (Sekunden)",
+          "lexicon_path": "Lexikon-Datei (para_export.xml), relativ zum Konfigurationsordner"
+        }
+      },
+      "builtin": {
+        "title": "Eingebaute Sensoren",
+        "description": "Auswählen, welche eingebauten Sensoren angelegt werden. Umbenennen wie gewohnt in den Entitäts-Einstellungen.",
+        "data": {
+          "enabled_defaults": "Eingebaute Sensoren"
+        }
+      },
+      "add_custom": {
+        "title": "Eigenen Parameter hinzufügen",
+        "description": "Beliebigen Parameter über seine Adresse Knoten / Modul.Instanz.Parameter lesen. Nur lesend.",
+        "data": {
+          "name": "Name",
+          "node": "Knoten",
+          "module": "Modul",
+          "instance": "Instanz",
+          "parameter": "Parameter",
+          "signed": "Vorzeichenbehaftet (16 Bit)",
+          "factor": "Faktor (Wert = Rohwert × Faktor)",
+          "unit": "Einheit",
+          "device_class": "Geräteklasse",
+          "state_class": "Zustandsklasse"
+        }
+      },
+      "edit_custom_form": {
+        "title": "Eigenen Parameter bearbeiten",
+        "description": "Beliebigen Parameter über seine Adresse Knoten / Modul.Instanz.Parameter lesen. Nur lesend.",
+        "data": {
+          "name": "Name",
+          "node": "Knoten",
+          "module": "Modul",
+          "instance": "Instanz",
+          "parameter": "Parameter",
+          "signed": "Vorzeichenbehaftet (16 Bit)",
+          "factor": "Faktor (Wert = Rohwert × Faktor)",
+          "unit": "Einheit",
+          "device_class": "Geräteklasse",
+          "state_class": "Zustandsklasse"
+        }
+      },
+      "add_from_lexicon": {
+        "title": "Parameter aus Lexikon hinzufügen",
+        "data": {
+          "lexicon_param": "Parameter"
+        }
+      },
+      "edit_custom": {
+        "title": "Eigenen Parameter bearbeiten",
+        "data": {
+          "sensor": "Eigener Parameter"
+        }
+      },
+      "remove_custom": {
+        "title": "Eigenen Parameter entfernen",
+        "data": {
+          "sensor": "Eigener Parameter"
+        }
+      }
+    }
+  },
+  "selector": {
+    "builtin_sensor": {
+      "options": {
+        "combustion_chamber": "Brennraum",
+        "boiler": "Kessel",
+        "chimney": "Schornstein",
+        "t4": "T4",
+        "room": "Raum (T5)",
+        "t6": "T6",
+        "t7": "T7",
+        "battery_voltage": "Batteriespannung",
+        "tkty": "TKTY",
+        "prozk2": "PROZK2"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "combustion_chamber": {
+        "name": "Brennraum"
+      },
+      "boiler": {
+        "name": "Kessel"
+      },
+      "chimney": {
+        "name": "Schornstein"
+      },
+      "t4": {
+        "name": "T4"
+      },
+      "room": {
+        "name": "Raum (T5)"
+      },
+      "t6": {
+        "name": "T6"
+      },
+      "t7": {
+        "name": "T7"
+      },
+      "battery_voltage": {
+        "name": "Batteriespannung"
+      },
+      "tkty": {
+        "name": "TKTY"
+      },
+      "prozk2": {
+        "name": "PROZK2"
+      }
+    }
+  }
+}

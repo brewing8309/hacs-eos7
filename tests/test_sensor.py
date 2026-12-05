@@ -1,0 +1,108 @@
+"""Coordinator and sensor tests."""
+
+from __future__ import annotations
+
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.eos7.const import (
+    CONF_CUSTOM_SENSORS,
+    CONF_ENABLED_DEFAULTS,
+    CONF_SCAN_INTERVAL,
+    DEFAULT_ENABLED,
+    DOMAIN,
+)
+
+USER = {"host": "192.0.2.24", "port": 5434}
+CUSTOM = {
+    "key": "abc12345",
+    "name": "Setpoint",
+    "node": 23,
+    "module": 5,
+    "instance": 0,
+    "parameter": 12,
+    "signed": True,
+    "factor": 0.1,
+    "unit": "°C",
+    "device_class": "temperature",
+    "state_class": "none",
+}
+
+
+async def _setup(hass: HomeAssistant, **options) -> MockConfigEntry:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="192.0.2.24:5434",
+        data=USER,
+        options={
+            CONF_SCAN_INTERVAL: 30,
+            CONF_ENABLED_DEFAULTS: list(DEFAULT_ENABLED),
+            CONF_CUSTOM_SENSORS: [CUSTOM],
+            **options,
+        },
+    )
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+def _eid(hass: HomeAssistant, key: str) -> str:
+    eid = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"192.0.2.24:5434_{key}")
+    assert eid, key
+    return eid
+
+
+async def test_sensors(hass: HomeAssistant, fake_gecan) -> None:
+    entry = await _setup(hass)
+    assert entry.state is ConfigEntryState.LOADED
+    assert fake_gecan.sessions == 1  # one session for all reads
+
+    st = hass.states.get(_eid(hass, "combustion_chamber"))
+    assert float(st.state) == 86.5
+    assert st.attributes["device_class"] == "temperature"
+    assert st.attributes["state_class"] == "measurement"
+    assert st.attributes["unit_of_measurement"] == "°C"
+    assert float(hass.states.get(_eid(hass, "boiler")).state) == 59.4
+    assert float(hass.states.get(_eid(hass, "t6")).state) == -10.0
+    assert hass.states.get(_eid(hass, "t4")).state == STATE_UNAVAILABLE  # sentinel 13500
+    bat = hass.states.get(_eid(hass, "battery_voltage"))
+    assert float(bat.state) == 7.8 and bat.attributes["device_class"] == "voltage"
+    custom = hass.states.get(_eid(hass, "custom_abc12345"))
+    assert float(custom.state) == 25.0
+    assert "state_class" not in custom.attributes
+    # not enabled by default
+    assert er.async_get(hass).async_get_entity_id("sensor", DOMAIN, "192.0.2.24:5434_chimney") is None
+
+
+async def test_unavailable_on_error_and_recovery(hass: HomeAssistant, fake_gecan) -> None:
+    entry = await _setup(hass)
+    eid = _eid(hass, "boiler")
+    fake_gecan.fail = OSError("timeout")
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(eid).state == STATE_UNAVAILABLE
+    fake_gecan.fail = None
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert float(hass.states.get(eid).state) == 59.4
+
+
+async def test_setup_retry_when_unreachable(hass: HomeAssistant, fake_gecan) -> None:
+    fake_gecan.fail = OSError("unreachable")
+    entry = await _setup(hass)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_options_change_removes_entities(hass: HomeAssistant, fake_gecan) -> None:
+    entry = await _setup(hass)
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, CONF_ENABLED_DEFAULTS: ["boiler"], CONF_CUSTOM_SENSORS: []}
+    )
+    await hass.async_block_till_done()
+    reg = er.async_get(hass)
+    ids = {e.unique_id for e in er.async_entries_for_config_entry(reg, entry.entry_id)}
+    assert ids == {"192.0.2.24:5434_boiler"}
