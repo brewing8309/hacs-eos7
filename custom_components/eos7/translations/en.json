@@ -27,7 +27,7 @@
           "settings": "General settings",
           "builtin": "Built-in sensors",
           "add_custom": "Add custom parameter",
-          "add_from_lexicon": "Add parameter from lexicon",
+          "add_from_lexicon": "Add parameter by name (para_export.xml)",
           "edit_custom": "Edit custom parameter",
           "remove_custom": "Remove custom parameter",
           "save": "Save and close"
@@ -80,7 +80,7 @@
         }
       },
       "add_from_lexicon": {
-        "title": "Add parameter from lexicon",
+        "title": "Add parameter by name (para_export.xml)",
         "data": {
           "lexicon_param": "Parameter"
         }

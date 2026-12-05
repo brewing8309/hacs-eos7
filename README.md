@@ -1,5 +1,8 @@
 # Brunner EOS 7 for Home Assistant (unofficial)
 
+[![Open your Home Assistant instance and open this repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=brewing8309&repository=hacs-eos7&category=integration)
+[![Open your Home Assistant instance and start setting up the integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=eos7)
+
 Home Assistant custom integration that reads live values from a **Brunner EOS 7**
 wood stove controller over your local network. It uses the library
 [pyeos7](https://github.com/brewing8309/pyeos7) and talks directly to the
@@ -18,6 +21,10 @@ against a live stove.
 ## Requirements
 
 - Home Assistant 2025.2 or newer.
+- Controller firmware with local access: tested with **Brunner_rel_Anlage-2.6.61**.
+  According to Brunner's release notes, **release 7.125 (September 2026) and later
+  no longer support local access** (cloud-only via myBRUNNER). Do not update if you
+  want to keep using this integration.
 - The controller is reachable from Home Assistant on **TCP port 5434**.
 - **Correct system clock.** The login key is derived from the current UTC hour;
   the controller accepts roughly ±1 hour. If Home Assistant's clock is off by
@@ -26,6 +33,10 @@ against a live stove.
 ## Installation
 
 ### HACS (custom repository)
+
+Click the first button at the top of this page (“Open your Home Assistant
+instance…”) to add the repository to HACS directly, then **Download** and restart
+Home Assistant. Or manually:
 
 1. HACS → ⋮ → **Custom repositories**
 2. Repository `https://github.com/brewing8309/hacs-eos7`, type **Integration** → **Add**
@@ -41,6 +52,7 @@ The integration installs `pyeos7` automatically from its GitHub release.
 
 ## Setup
 
+Click the second button at the top of this page, or go to
 **Settings → Devices & services → Add integration → Brunner EOS 7 (unofficial)**,
 then enter the controller's IP address (port 5434 is the default). The connection
 and login are tested before the entry is created.
@@ -73,31 +85,48 @@ as you like in the entity settings.
 **Settings → Devices & services → Brunner EOS 7 → Configure** opens a menu:
 
 - **General settings** — poll interval (default 30 s, minimum 10 s) and the
-  path of an optional parameter lexicon.
+  location of the optional `para_export.xml` file.
 - **Built-in sensors** — choose which built-in sensors are created.
 - **Add / edit / remove custom parameter** — read any parameter by its address
   `node / module.instance.parameter` with your own name, factor, unit,
   device class and state class. Value = raw (optionally signed 16-bit) × factor.
-- **Add parameter from lexicon** — pick a parameter by name (only shown when a
-  lexicon is available, see below).
+- **Add parameter by name (para_export.xml)** — pick a parameter from a list by name (only
+  shown when the file `para_export.xml` is present, see below).
 
 Choose **Save and close** to apply; the integration reloads.
 
 Each poll opens **one** connection, logs in, reads all configured parameters and
 disconnects, to keep the load on the controller low.
 
-### Parameter lexicon (optional)
+### Parameter names from the firmware file (optional)
 
-The controller transmits only numbers — no names or units. The vendor's parameter
-list `para_export.xml` is part of the Brunner firmware package and is **not**
-included here. If you have it, copy it to
-`<config>/eos7/para_export.xml` (or set another path under *General settings*).
-Then *Add parameter from lexicon* lists all parameters by name and pre-fills
-factor and unit.
+**You don't need this for the built-in sensors.** It only helps when you want to
+add *more* values as custom parameters.
+
+The controller only sends numbers: an address such as `5.0.12` and a raw value.
+It does not say what the value means, its unit or its scaling. That information
+is in a file named **`para_export.xml`**, which is part of Brunner's firmware
+package (inside the firmware ZIP at
+`opt/brunner/parametersets/1/00_EOS7/para_export.xml`). It is the vendor's file,
+so it is not included in this repository.
+
+If you have the file:
+
+1. Copy it into your Home Assistant configuration folder as
+   `eos7/para_export.xml` (i.e. `/config/eos7/para_export.xml`, e.g. via the
+   *File editor* or *Samba* add-on).
+2. Open **Configure** on the integration. A new menu entry
+   **Add parameter by name (para_export.xml)** appears.
+3. Pick a parameter from the list by its name — address, factor and unit are
+   filled in automatically. Check the values and save.
+
+Without the file, you can still add any parameter under
+**Add custom parameter**, but you have to know its address and scaling yourself.
+A different file location can be set under *General settings*.
 
 ## Known limitations
 
-- Tested with one EOS 7 (libgecan-1.3, node 23) only.
+- Tested with one EOS 7 (firmware 2.6.61, libgecan-1.3, node 23) only.
 - No write access by design.
 
 ## Development
