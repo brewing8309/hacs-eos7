@@ -71,8 +71,13 @@ class Eos7BinaryEntity(CoordinatorEntity[Eos7Coordinator], BinarySensorEntity):
             for reg, idx in bits.items():
                 m, i, p = (int(x) for x in reg.split("."))
                 d = lex.get((m, i, p))
-                texts += [
-                    (d.options.get(b) if d else None) or f"{reg} bit {b}" for b in idx
-                ]
+                texts += [_bit_text(d.options.get(b) if d else None, reg, b) for b in idx]
             attrs["active"] = texts
         return attrs
+
+
+def _bit_text(text: str | None, reg: str, bit: int) -> str:
+    """Option text of a bit; placeholders such as "Fehlertextx1" (ERROR4) are unknown."""
+    if not text or text.lower().startswith("fehlertext"):
+        return f"{reg} bit {bit}"
+    return text

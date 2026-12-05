@@ -220,13 +220,19 @@ async def test_fault_texts_from_lexicon(hass: HomeAssistant, fake_gecan, tmp_pat
         <parameter id="27"><name>EOS7_COM_ERROR1</name><factor>1</factor>
         <unitSymbol>BITFELD</unitSymbol><view id="0"><options>
         <option id="0">F01 Fühlerbruch Thermoelement Brennraum</option>
+        </options></view></parameter>
+        <parameter id="30"><name>EOS7_COM_ERROR4</name><factor>1</factor>
+        <unitSymbol>BITFELD</unitSymbol><view id="0"><options>
+        <option id="0">Fehlertextx1</option>
         </options></view></parameter></instance></module></node></gecanNetwork>""",
         encoding="utf-8",
     )
     fake_gecan.values[(23, 5, 0, 27)] = 0b101
+    fake_gecan.values[(23, 5, 0, 30)] = 0b1
     await _setup(hass, lexicon_path="eos7/para_export.xml")
     fault = hass.states.get(_beid(hass, "fault"))
     assert fault.attributes["active"] == [
         "F01 Fühlerbruch Thermoelement Brennraum",
         "5.0.27 bit 2",
+        "5.0.30 bit 0",
     ]
