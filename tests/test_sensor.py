@@ -151,6 +151,62 @@ async def test_migration_enables_phase(hass: HomeAssistant, fake_gecan) -> None:
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert entry.minor_version == 2
-    assert entry.options[CONF_ENABLED_DEFAULTS] == ["phase", "boiler"]
+    assert entry.minor_version == 3
+    enabled = entry.options[CONF_ENABLED_DEFAULTS]
+    assert enabled[:2] == ["boiler", "phase"]
+    assert {"system_status", "fault", "notice", "wood_type"} <= set(enabled)
+    assert "chimney" not in enabled
     assert hass.states.get(_eid(hass, "phase")).state == "stage_1_heating_up"
+
+
+def _beid(hass: HomeAssistant, key: str) -> str:
+    eid = er.async_get(hass).async_get_entity_id("binary_sensor", DOMAIN, f"192.0.2.24:5434_{key}")
+    assert eid, key
+    return eid
+
+
+async def test_status_entities(hass: HomeAssistant, fake_gecan) -> None:
+    fake_gecan.values.update({
+        (23, 1, 0, 9): 3,  # sensor fault (second code)
+        (23, 4, 0, 4): 40,
+        (23, 4, 0, 5): 100,
+        (23, 6, 0, 13): 2,
+        (23, 6, 0, 21): 1,
+        (23, 5, 0, 27): 0b101,
+        (23, 5, 0, 22): 1 << 13,
+    })
+    entry = await _setup(hass)
+    status = hass.states.get(_eid(hass, "system_status"))
+    assert status.state == "sensor_fault"
+    assert status.attributes["options"].count("sensor_fault") == 1
+    k1 = hass.states.get(_eid(hass, "air_flap_k1_setpoint"))
+    assert float(k1.state) == 40 and k1.attributes["unit_of_measurement"] == "%"
+    assert float(hass.states.get(_eid(hass, "air_flap_k2_setpoint")).state) == 100
+    assert hass.states.get(_eid(hass, "wood_type")).state == "hardwood"
+    assert hass.states.get(_eid(hass, "season")).state == "summer"
+    reg = er.async_get(hass)
+    assert reg.async_get(_eid(hass, "wood_type")).entity_category == "diagnostic"
+
+    fault = hass.states.get(_beid(hass, "fault"))
+    assert fault.state == "on"
+    assert fault.attributes["device_class"] == "problem"
+    assert fault.attributes["active_bits"] == {"5.0.27": [0, 2]}
+    notice = hass.states.get(_beid(hass, "notice"))
+    assert notice.state == "on" and notice.attributes["active_bits"] == {"5.0.22": [13]}
+
+    fake_gecan.values[(23, 5, 0, 27)] = 0
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(_beid(hass, "fault")).state == "off"
+
+
+async def test_binary_disabled_in_options(hass: HomeAssistant, fake_gecan) -> None:
+    entry = await _setup(hass)
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, CONF_ENABLED_DEFAULTS: ["boiler", "fault"]}
+    )
+    await hass.async_block_till_done()
+    reg = er.async_get(hass)
+    ids = {e.unique_id for e in er.async_entries_for_config_entry(reg, entry.entry_id)}
+    assert "192.0.2.24:5434_fault" in ids
+    assert "192.0.2.24:5434_notice" not in ids

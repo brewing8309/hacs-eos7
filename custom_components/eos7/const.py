@@ -27,7 +27,28 @@ DEFAULT_ENABLED: Final = (
     "t7",
     "tkty",
     "battery_voltage",
+    "system_status",
+    "air_flap_k1_setpoint",
+    "air_flap_k2_setpoint",
+    "wood_type",
+    "season",
+    "fault",
+    "notice",
 )
+
+#: Built-in entities added per config entry minor version (enabled on migration).
+NEW_DEFAULTS: Final = {
+    2: ("phase",),
+    3: (
+        "system_status",
+        "air_flap_k1_setpoint",
+        "air_flap_k2_setpoint",
+        "wood_type",
+        "season",
+        "fault",
+        "notice",
+    ),
+}
 
 # Keys of a custom sensor definition (stored in entry.options).
 CS_KEY: Final = "key"

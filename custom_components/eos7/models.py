@@ -9,13 +9,24 @@ from typing import Any
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from pyeos7 import EOS7_NODE, SENSORS, SensorDef, s16
 from pyeos7.sensors import (
+    AIR_FLAP_K1_SETPOINT_ADDRESS,
+    AIR_FLAP_K2_SETPOINT_ADDRESS,
     DISCONNECTED_SENTINEL,
+    FAULT_ADDRESSES,
+    NOTICE_ADDRESSES,
     PHASE_ADDRESS,
     PHASES,
     PROBE_FUNCTION_ADDRESS,
+    SEASON_ADDRESS,
+    SEASONS,
     SENSOR_INSTANCE,
     SENSOR_MODULE,
+    SYSTEM_STATUS,
+    SYSTEM_STATUS_ADDRESS,
+    WOOD_TYPE_ADDRESS,
+    WOOD_TYPES,
     Kind,
+    active_bits,
     probe_function_from_raw,
 )
 
@@ -125,9 +136,59 @@ PHASE = Eos7Sensor(
     states=PHASES,
 )
 
+def _enum(key: str, address: tuple[int, int, int], states: tuple[str, ...],
+          diagnostic: bool = False) -> Eos7Sensor:
+    return Eos7Sensor(
+        key=key, name=key, address=(EOS7_NODE, *address), factor=1.0, signed=False,
+        unit=None, device_class=SensorDeviceClass.ENUM, state_class=None, builtin=True,
+        states=states, diagnostic=diagnostic,
+    )
+
+
+def _percent(key: str, address: tuple[int, int, int]) -> Eos7Sensor:
+    return Eos7Sensor(
+        key=key, name=key, address=(EOS7_NODE, *address), factor=1.0, signed=False,
+        unit="%", device_class=None, state_class=SensorStateClass.MEASUREMENT, builtin=True,
+    )
+
+
+_STATUS_SENSORS = (
+    _enum("system_status", SYSTEM_STATUS_ADDRESS, SYSTEM_STATUS),
+    _percent("air_flap_k1_setpoint", AIR_FLAP_K1_SETPOINT_ADDRESS),
+    _percent("air_flap_k2_setpoint", AIR_FLAP_K2_SETPOINT_ADDRESS),
+    _enum("wood_type", WOOD_TYPE_ADDRESS, WOOD_TYPES, diagnostic=True),
+    _enum("season", SEASON_ADDRESS, SEASONS, diagnostic=True),
+)
+
 BUILTIN: dict[str, Eos7Sensor] = {
     PHASE.key: PHASE,
     **{s.key: builtin_sensor(s) for s in SENSORS},
+    **{s.key: s for s in _STATUS_SENSORS},
+}
+
+
+@dataclass(frozen=True)
+class Eos7Binary:
+    """Problem sensor: on if any bit in any of the bitfield registers is set."""
+
+    key: str
+    addresses: tuple[Address, ...]
+
+    def active_bits(self, raw: dict[Address, int]) -> dict[str, list[int]] | None:
+        """Set bits per register, ``None`` if a register could not be read."""
+        out: dict[str, list[int]] = {}
+        for addr in self.addresses:
+            if addr not in raw:
+                return None
+            bits = active_bits(raw[addr])
+            if bits:
+                out[f"{addr[1]}.{addr[2]}.{addr[3]}"] = bits
+        return out
+
+
+BUILTIN_BINARY: dict[str, Eos7Binary] = {
+    "fault": Eos7Binary("fault", tuple((EOS7_NODE, *a) for a in FAULT_ADDRESSES)),
+    "notice": Eos7Binary("notice", tuple((EOS7_NODE, *a) for a in NOTICE_ADDRESSES)),
 }
 
 

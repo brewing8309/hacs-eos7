@@ -27,5 +27,5 @@ jobs:
           python-version: "3.13"
       - run: |
           pip install pytest-homeassistant-custom-component \
-            "pyeos7 @ https://github.com/brewing8309/pyeos7/releases/download/v0.2.0/pyeos7-0.2.0-py3-none-any.whl"
+            "pyeos7 @ https://github.com/brewing8309/pyeos7/releases/download/v0.3.0/pyeos7-0.3.0-py3-none-any.whl"
       - run: python -m pytest -q

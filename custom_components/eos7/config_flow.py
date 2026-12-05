@@ -40,7 +40,7 @@ from .const import (
     NONE_OPTION,
 )
 from .lexicon import async_load_lexicon
-from .models import BUILTIN
+from .models import BUILTIN, BUILTIN_BINARY
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -73,7 +73,7 @@ class Eos7ConfigFlow(ConfigFlow, domain=DOMAIN):
     """Set up an EOS 7 by host/port."""
 
     VERSION = 1
-    MINOR_VERSION = 2
+    MINOR_VERSION = 3
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
@@ -243,7 +243,7 @@ class Eos7OptionsFlow(OptionsFlow):
                     CONF_ENABLED_DEFAULTS, default=self.opts[CONF_ENABLED_DEFAULTS]
                 ): selector.SelectSelector(
                     selector.SelectSelectorConfig(
-                        options=list(BUILTIN),
+                        options=[*BUILTIN, *BUILTIN_BINARY],
                         multiple=True,
                         translation_key="builtin_sensor",
                         mode=selector.SelectSelectorMode.LIST,

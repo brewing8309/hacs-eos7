@@ -5,10 +5,11 @@ from __future__ import annotations
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_ENABLED_DEFAULTS
+from .const import CONF_ENABLED_DEFAULTS, NEW_DEFAULTS
 from .coordinator import Eos7ConfigEntry, Eos7Coordinator
 
-PLATFORMS: list[Platform] = [Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
+CURRENT_MINOR = max(NEW_DEFAULTS)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: Eos7ConfigEntry) -> bool:
@@ -31,13 +32,17 @@ async def _async_reload(hass: HomeAssistant, entry: Eos7ConfigEntry) -> None:
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: Eos7ConfigEntry) -> bool:
-    """Migrate older entries: 1.1 -> 1.2 enables the new phase sensor."""
+    """Migrate older entries: enable built-in entities added in later versions."""
     if entry.version > 1:
         return False
-    if entry.minor_version < 2:
+    if entry.minor_version < CURRENT_MINOR:
         options = dict(entry.options)
-        enabled = list(options.get(CONF_ENABLED_DEFAULTS, []))
-        if CONF_ENABLED_DEFAULTS in options and "phase" not in enabled:
-            options[CONF_ENABLED_DEFAULTS] = ["phase", *enabled]
-        hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
+        if CONF_ENABLED_DEFAULTS in options:
+            enabled = list(options[CONF_ENABLED_DEFAULTS])
+            for minor in range(entry.minor_version + 1, CURRENT_MINOR + 1):
+                enabled += [k for k in NEW_DEFAULTS.get(minor, ()) if k not in enabled]
+            options[CONF_ENABLED_DEFAULTS] = enabled
+        hass.config_entries.async_update_entry(
+            entry, options=options, minor_version=CURRENT_MINOR
+        )
     return True

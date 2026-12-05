@@ -40,6 +40,14 @@ async def test_live_setup(hass: HomeAssistant, socket_enabled, allow_device) -> 
     phase = hass.states.get(reg.async_get_entity_id("sensor", DOMAIN, f"{entry.unique_id}_phase"))
     print("phase", phase.state)
     assert phase.state in phase.attributes["options"]
+    for key in ("system_status", "air_flap_k1_setpoint", "air_flap_k2_setpoint", "wood_type", "season"):
+        st = hass.states.get(reg.async_get_entity_id("sensor", DOMAIN, f"{entry.unique_id}_{key}"))
+        print(key, st.state)
+        assert st.state != "unavailable"
+    for key in ("fault", "notice"):
+        st = hass.states.get(reg.async_get_entity_id("binary_sensor", DOMAIN, f"{entry.unique_id}_{key}"))
+        print(key, st.state, st.attributes["active_bits"])
+        assert st.state in ("on", "off")
     for key in ("combustion_chamber", "boiler", "t4", "t6", "t7", "tkty", "battery_voltage"):
         eid = reg.async_get_entity_id("sensor", DOMAIN, f"{entry.unique_id}_{key}")
         st = hass.states.get(eid)

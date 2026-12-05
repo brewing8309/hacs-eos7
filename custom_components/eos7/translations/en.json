@@ -112,7 +112,14 @@
         "t7": "T7 (configurable probe)",
         "battery_voltage": "Battery voltage",
         "tkty": "Board temperature",
-        "prozk2": "Air flap K2 position"
+        "prozk2": "Air flap K2 position",
+        "system_status": "System status",
+        "air_flap_k1_setpoint": "Air flap K1 setpoint (primary air)",
+        "air_flap_k2_setpoint": "Air flap K2 setpoint (secondary air)",
+        "wood_type": "Wood type",
+        "season": "Summer/winter mode",
+        "fault": "Fault",
+        "notice": "Notice"
       }
     }
   },
@@ -179,6 +186,45 @@
       },
       "probe_outdoor": {
         "name": "Outdoor"
+      },
+      "system_status": {
+        "name": "System status",
+        "state": {
+          "ok": "OK",
+          "sensor_fault": "Sensor fault",
+          "emergency_program": "Emergency program",
+          "stop": "Stop",
+          "corrosion_protection": "Corrosion protection"
+        }
+      },
+      "air_flap_k1_setpoint": {
+        "name": "Air flap K1 setpoint (primary air)"
+      },
+      "air_flap_k2_setpoint": {
+        "name": "Air flap K2 setpoint (secondary air)"
+      },
+      "wood_type": {
+        "name": "Wood type",
+        "state": {
+          "softwood": "Softwood",
+          "mixed_wood": "Mixed wood",
+          "hardwood": "Hardwood"
+        }
+      },
+      "season": {
+        "name": "Summer/winter mode",
+        "state": {
+          "winter": "Winter",
+          "summer": "Summer"
+        }
+      }
+    },
+    "binary_sensor": {
+      "fault": {
+        "name": "Fault"
+      },
+      "notice": {
+        "name": "Notice"
       }
     }
   }

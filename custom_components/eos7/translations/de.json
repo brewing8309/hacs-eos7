@@ -112,7 +112,14 @@
         "t7": "T7 (konfigurierbarer Fühler)",
         "battery_voltage": "Batteriespannung",
         "tkty": "Platinentemperatur",
-        "prozk2": "Luftklappe K2 Position"
+        "prozk2": "Luftklappe K2 Position",
+        "system_status": "Systemstatus",
+        "air_flap_k1_setpoint": "Luftklappe K1 Soll (Primärluft)",
+        "air_flap_k2_setpoint": "Luftklappe K2 Soll (Sekundärluft)",
+        "wood_type": "Holzart",
+        "season": "Sommer/Winter",
+        "fault": "Störung",
+        "notice": "Hinweis"
       }
     }
   },
@@ -179,6 +186,45 @@
       },
       "probe_outdoor": {
         "name": "Außen"
+      },
+      "system_status": {
+        "name": "Systemstatus",
+        "state": {
+          "ok": "OK",
+          "sensor_fault": "Sensorfehler",
+          "emergency_program": "Notprogramm",
+          "stop": "Stopp",
+          "corrosion_protection": "Korrosionsschutz"
+        }
+      },
+      "air_flap_k1_setpoint": {
+        "name": "Luftklappe K1 Soll (Primärluft)"
+      },
+      "air_flap_k2_setpoint": {
+        "name": "Luftklappe K2 Soll (Sekundärluft)"
+      },
+      "wood_type": {
+        "name": "Holzart",
+        "state": {
+          "softwood": "Nadelholz",
+          "mixed_wood": "Mischholz",
+          "hardwood": "Hartholz"
+        }
+      },
+      "season": {
+        "name": "Sommer/Winter",
+        "state": {
+          "winter": "Winter",
+          "summer": "Sommer"
+        }
+      }
+    },
+    "binary_sensor": {
+      "fault": {
+        "name": "Störung"
+      },
+      "notice": {
+        "name": "Hinweis"
       }
     }
   }

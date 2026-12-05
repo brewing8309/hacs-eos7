@@ -13,7 +13,7 @@
     "pyeos7"
   ],
   "requirements": [
-    "pyeos7@https://github.com/brewing8309/pyeos7/releases/download/v0.2.0/pyeos7-0.2.0-py3-none-any.whl"
+    "pyeos7@https://github.com/brewing8309/pyeos7/releases/download/v0.3.0/pyeos7-0.3.0-py3-none-any.whl"
   ],
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

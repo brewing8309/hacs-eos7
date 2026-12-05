@@ -72,6 +72,20 @@ Built-in sensors (node 23):
 | Chimney (Schornstein) | off | °C |
 | Room (T5) | off | °C |
 | Air flap K2 position (secondary air) | off | % |
+| System status — OK, sensor fault, emergency program, stop, corrosion protection | on | text |
+| Air flap K1 / K2 setpoint (primary / secondary air) | on | % |
+| Wood type (softwood, mixed, hardwood) — diagnostic | on | text |
+| Summer/winter mode — diagnostic | on | text |
+
+Problem sensors (binary, on = problem):
+
+| Sensor | Default | Attribute |
+|---|---|---|
+| Fault — any fault code active (registers 5.0.27–5.0.30) | on | `active_bits`, e.g. `{"5.0.27": [0, 2]}` |
+| Notice — any notice / pop-up active, e.g. ash, battery, stove hot (5.0.21–5.0.24) | on | `active_bits` |
+
+The meaning of each bit is in the vendor's `para_export.xml`; the integration
+shows the bit numbers only.
 
 Temperatures use `state_class: measurement`, so they appear in long-term statistics.
 A temperature probe that is not connected (raw value 13500) is shown as
@@ -137,7 +151,7 @@ A different file location can be set under *General settings*.
 ```bash
 python -m venv .venv
 .venv/bin/pip install pytest-homeassistant-custom-component \
-  "pyeos7 @ https://github.com/brewing8309/pyeos7/releases/download/v0.2.0/pyeos7-0.2.0-py3-none-any.whl"
+  "pyeos7 @ https://github.com/brewing8309/pyeos7/releases/download/v0.3.0/pyeos7-0.3.0-py3-none-any.whl"
 .venv/bin/python -m pytest
 EOS7_HOST=192.0.2.24 .venv/bin/python -m pytest tests/test_live.py -s   # against a real controller
 ```

@@ -6,12 +6,10 @@ from homeassistant.components.sensor import SensorEntity
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN
-from .coordinator import Eos7ConfigEntry, Eos7Coordinator
+from .coordinator import Eos7ConfigEntry, Eos7Coordinator, device_info
 from .models import Eos7Sensor
 
 
@@ -53,7 +51,7 @@ class Eos7SensorEntity(CoordinatorEntity[Eos7Coordinator], SensorEntity):
         self._attr_device_class = sensor.device_class
         self._attr_state_class = sensor.state_class
         if sensor.states is not None:
-            self._attr_options = list(sensor.states)
+            self._attr_options = list(dict.fromkeys(sensor.states))
         else:
             self._attr_suggested_display_precision = sensor.precision
         node, module, instance, para = sensor.address
@@ -62,14 +60,7 @@ class Eos7SensorEntity(CoordinatorEntity[Eos7Coordinator], SensorEntity):
         }
         if sensor.diagnostic:
             self._attr_entity_category = EntityCategory.DIAGNOSTIC
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.unique_id or entry.entry_id)},
-            manufacturer="Brunner",
-            model="EOS 7",
-            name="EOS 7",
-            sw_version=coordinator.data.version if coordinator.data else None,
-            configuration_url=None,
-        )
+        self._attr_device_info = device_info(coordinator)
 
     def _data_raw(self, address: tuple[int, int, int, int] | None) -> int | None:
         data = self.coordinator.data

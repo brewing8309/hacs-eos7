@@ -9,6 +9,7 @@ from datetime import timedelta
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from pyeos7 import AuthError, Eos7Error, Gecan
 
@@ -21,7 +22,14 @@ from .const import (
     DEFAULT_TIMEOUT,
     DOMAIN,
 )
-from .models import BUILTIN, Address, Eos7Sensor, custom_sensor
+from .models import (
+    BUILTIN,
+    BUILTIN_BINARY,
+    Address,
+    Eos7Binary,
+    Eos7Sensor,
+    custom_sensor,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -43,6 +51,12 @@ def sensors_from_options(options: dict) -> list[Eos7Sensor]:
     result = [BUILTIN[k] for k in BUILTIN if k in enabled]
     result += [custom_sensor(c) for c in options.get(CONF_CUSTOM_SENSORS, [])]
     return result
+
+
+def binaries_from_options(options: dict) -> list[Eos7Binary]:
+    """Return the enabled problem sensors."""
+    enabled = options.get(CONF_ENABLED_DEFAULTS, list(DEFAULT_ENABLED))
+    return [b for k, b in BUILTIN_BINARY.items() if k in enabled]
 
 
 def read_addresses(host: str, port: int, addresses: list[Address]) -> Eos7Data:
@@ -77,11 +91,13 @@ class Eos7Coordinator(DataUpdateCoordinator[Eos7Data]):
         self.host: str = entry.data[CONF_HOST]
         self.port: int = entry.data[CONF_PORT]
         self.sensors = sensors_from_options(dict(entry.options))
+        self.binaries = binaries_from_options(dict(entry.options))
 
     @property
     def addresses(self) -> list[Address]:
         addrs = {s.address for s in self.sensors}
         addrs |= {s.function_address for s in self.sensors if s.function_address}
+        addrs |= {a for b in self.binaries for a in b.addresses}
         return sorted(addrs)
 
     async def _async_update_data(self) -> Eos7Data:
@@ -95,3 +111,15 @@ class Eos7Coordinator(DataUpdateCoordinator[Eos7Data]):
             ) from err
         except (OSError, Eos7Error) as err:
             raise UpdateFailed(f"Error communicating with {self.host}: {err}") from err
+
+
+def device_info(coordinator: Eos7Coordinator) -> DeviceInfo:
+    """Device shared by all entities of an entry."""
+    entry = coordinator.config_entry
+    return DeviceInfo(
+        identifiers={(DOMAIN, entry.unique_id or entry.entry_id)},
+        manufacturer="Brunner",
+        model="EOS 7",
+        name="EOS 7",
+        sw_version=coordinator.data.version if coordinator.data else None,
+    )
