@@ -19,6 +19,7 @@ DEFAULT_LEXICON_PATH: Final = "eos7/para_export.xml"
 
 #: Built-in sensors (pyeos7 keys) that are created by default.
 DEFAULT_ENABLED: Final = (
+    "phase",
     "combustion_chamber",
     "boiler",
     "t4",

@@ -80,7 +80,9 @@ class Eos7Coordinator(DataUpdateCoordinator[Eos7Data]):
 
     @property
     def addresses(self) -> list[Address]:
-        return sorted({s.address for s in self.sensors})
+        addrs = {s.address for s in self.sensors}
+        addrs |= {s.function_address for s in self.sensors if s.function_address}
+        return sorted(addrs)
 
     async def _async_update_data(self) -> Eos7Data:
         try:

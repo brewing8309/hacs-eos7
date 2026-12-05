@@ -52,6 +52,10 @@ def fake_gecan() -> Generator[type[FakeGecan]]:
         (23, 3, 0, 5): 0xFFFFFF9C,  # t6 -10.0
         (23, 3, 0, 16): 78,  # battery 7.8 V
         (23, 5, 0, 12): 250,
+        (23, 5, 0, 20): 2,  # phase: stage 1 heating up
+        (23, 5, 0, 14): 1,  # T4 = buffer bottom
+        (23, 5, 0, 15): 3,  # T6 = buffer middle
+        (23, 5, 0, 16): 0,  # T7 unused
     }
     FakeGecan.fail = None
     FakeGecan.sessions = 0

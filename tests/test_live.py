@@ -37,10 +37,15 @@ async def test_live_setup(hass: HomeAssistant, socket_enabled, allow_device) -> 
 
     direct = await hass.async_add_executor_job(lambda: _direct(HOST))
     reg = er.async_get(hass)
+    phase = hass.states.get(reg.async_get_entity_id("sensor", DOMAIN, f"{entry.unique_id}_phase"))
+    print("phase", phase.state)
+    assert phase.state in phase.attributes["options"]
     for key in ("combustion_chamber", "boiler", "t4", "t6", "t7", "tkty", "battery_voltage"):
         eid = reg.async_get_entity_id("sensor", DOMAIN, f"{entry.unique_id}_{key}")
         st = hass.states.get(eid)
         print(eid, st.state, st.attributes.get("unit_of_measurement"), "| cli:", direct[key])
+        if key == "phase":
+            continue
         if direct[key] is None:
             assert st.state == "unavailable"
         else:

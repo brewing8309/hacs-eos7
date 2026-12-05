@@ -77,6 +77,18 @@ async def test_sensors(hass: HomeAssistant, fake_gecan) -> None:
     custom = hass.states.get(_eid(hass, "custom_abc12345"))
     assert float(custom.state) == 25.0
     assert "state_class" not in custom.attributes
+    # configurable probes named after their function, unused probe unavailable
+    t6 = hass.states.get(_eid(hass, "t6"))
+    assert t6.attributes["friendly_name"] == "EOS 7 Buffer middle"
+    assert hass.states.get(_eid(hass, "t4")).attributes["friendly_name"] == "EOS 7 Buffer bottom"
+    assert hass.states.get(_eid(hass, "t7")).state == STATE_UNAVAILABLE
+    reg = er.async_get(hass)
+    assert reg.async_get(_eid(hass, "tkty")).entity_category == "diagnostic"
+    phase = hass.states.get(_eid(hass, "phase"))
+    assert phase.state == "stage_1_heating_up"
+    assert phase.attributes["device_class"] == "enum"
+    assert "stage_5_embers" in phase.attributes["options"]
+    assert "unit_of_measurement" not in phase.attributes
     # not enabled by default
     assert er.async_get(hass).async_get_entity_id("sensor", DOMAIN, "192.0.2.24:5434_chimney") is None
 
@@ -119,3 +131,26 @@ def test_precision_from_factor() -> None:
     base = {**CUSTOM}
     for factor, expected in ((1.0, 0), (0.1, 1), (0.01, 2), (0.5, 1), (10, 0)):
         assert custom_sensor({**base, "factor": factor}).precision == expected
+
+
+async def test_phase_unknown_value_unavailable(hass: HomeAssistant, fake_gecan) -> None:
+    fake_gecan.values[(23, 5, 0, 20)] = 99
+    await _setup(hass)
+    assert hass.states.get(_eid(hass, "phase")).state == STATE_UNAVAILABLE
+
+
+async def test_migration_enables_phase(hass: HomeAssistant, fake_gecan) -> None:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="192.0.2.24:5434",
+        data=USER,
+        version=1,
+        minor_version=1,
+        options={CONF_SCAN_INTERVAL: 30, CONF_ENABLED_DEFAULTS: ["boiler"], CONF_CUSTOM_SENSORS: []},
+    )
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.minor_version == 2
+    assert entry.options[CONF_ENABLED_DEFAULTS] == ["phase", "boiler"]
+    assert hass.states.get(_eid(hass, "phase")).state == "stage_1_heating_up"

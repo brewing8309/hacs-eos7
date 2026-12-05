@@ -73,6 +73,7 @@ class Eos7ConfigFlow(ConfigFlow, domain=DOMAIN):
     """Set up an EOS 7 by host/port."""
 
     VERSION = 1
+    MINOR_VERSION = 2
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}

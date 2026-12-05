@@ -5,6 +5,7 @@ from __future__ import annotations
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 
+from .const import CONF_ENABLED_DEFAULTS
 from .coordinator import Eos7ConfigEntry, Eos7Coordinator
 
 PLATFORMS: list[Platform] = [Platform.SENSOR]
@@ -27,3 +28,16 @@ async def async_unload_entry(hass: HomeAssistant, entry: Eos7ConfigEntry) -> boo
 
 async def _async_reload(hass: HomeAssistant, entry: Eos7ConfigEntry) -> None:
     await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: Eos7ConfigEntry) -> bool:
+    """Migrate older entries: 1.1 -> 1.2 enables the new phase sensor."""
+    if entry.version > 1:
+        return False
+    if entry.minor_version < 2:
+        options = dict(entry.options)
+        enabled = list(options.get(CONF_ENABLED_DEFAULTS, []))
+        if CONF_ENABLED_DEFAULTS in options and "phase" not in enabled:
+            options[CONF_ENABLED_DEFAULTS] = ["phase", *enabled]
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
+    return True

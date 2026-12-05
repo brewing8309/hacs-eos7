@@ -59,26 +59,29 @@ and login are tested before the entry is created.
 
 ## Sensors
 
-Built-in sensors (node 23, module 3):
+Built-in sensors (node 23):
 
 | Sensor | Default | Unit |
 |---|---|---|
+| Combustion phase (Abbrandphase) — e.g. *Stage 1 - Heating up*, *Stage 5 - Embers*, *Stove door open* | on | text |
 | Combustion chamber (Brennraum) | on | °C |
 | Boiler (Kessel) | on | °C |
-| T4, T6, T7 | on | °C |
-| TKTY | on | °C |
+| T4, T6, T7 — named after their function, e.g. *Buffer top* | on | °C |
+| Board temperature (control board, diagnostic) | on | °C |
 | Battery voltage (VBAT) | on | V |
 | Chimney (Schornstein) | off | °C |
 | Room (T5) | off | °C |
-| PROZK2 | off | % (scaling unverified) |
+| Air flap K2 position (secondary air) | off | % |
 
 Temperatures use `state_class: measurement`, so they appear in long-term statistics.
 A temperature probe that is not connected (raw value 13500) is shown as
 **unavailable**, not as 1350 °C. If the controller is unreachable, all entities
 become unavailable until the next successful poll.
 
-Which probe is wired to T4/T6/T7 depends on the installation — rename entities
-as you like in the entity settings.
+T4, T6 and T7 are configurable probes. The integration reads their function from
+the controller and names them accordingly (buffer top / middle / bottom, room,
+outdoor). A probe configured as unused is shown as unavailable. You can rename
+any entity in the entity settings as usual.
 
 ## Options
 
@@ -134,7 +137,7 @@ A different file location can be set under *General settings*.
 ```bash
 python -m venv .venv
 .venv/bin/pip install pytest-homeassistant-custom-component \
-  "pyeos7 @ https://github.com/brewing8309/pyeos7/releases/download/v0.1.1/pyeos7-0.1.1-py3-none-any.whl"
+  "pyeos7 @ https://github.com/brewing8309/pyeos7/releases/download/v0.2.0/pyeos7-0.2.0-py3-none-any.whl"
 .venv/bin/python -m pytest
 EOS7_HOST=192.0.2.24 .venv/bin/python -m pytest tests/test_live.py -s   # against a real controller
 ```

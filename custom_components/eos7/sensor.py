@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from homeassistant.components.sensor import SensorEntity
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -41,17 +42,26 @@ class Eos7SensorEntity(CoordinatorEntity[Eos7Coordinator], SensorEntity):
         entry = coordinator.config_entry
         self._attr_unique_id = f"{entry.unique_id}_{sensor.key}"
         if sensor.builtin:
-            self._attr_translation_key = sensor.key
+            # Configurable probes are named after their function (e.g. buffer top).
+            func = sensor.function(self._data_raw(sensor.function_address))
+            self._attr_translation_key = (
+                f"probe_{func}" if func and func != "unused" else sensor.key
+            )
         else:
             self._attr_name = sensor.name
         self._attr_native_unit_of_measurement = sensor.unit
         self._attr_device_class = sensor.device_class
         self._attr_state_class = sensor.state_class
-        self._attr_suggested_display_precision = sensor.precision
+        if sensor.states is not None:
+            self._attr_options = list(sensor.states)
+        else:
+            self._attr_suggested_display_precision = sensor.precision
         node, module, instance, para = sensor.address
         self._attr_extra_state_attributes = {
             "address": f"{node}/{module}.{instance}.{para}"
         }
+        if sensor.diagnostic:
+            self._attr_entity_category = EntityCategory.DIAGNOSTIC
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.unique_id or entry.entry_id)},
             manufacturer="Brunner",
@@ -61,20 +71,25 @@ class Eos7SensorEntity(CoordinatorEntity[Eos7Coordinator], SensorEntity):
             configuration_url=None,
         )
 
+    def _data_raw(self, address: tuple[int, int, int, int] | None) -> int | None:
+        data = self.coordinator.data
+        return data.raw.get(address) if data and address else None
+
     @property
     def _raw(self) -> int | None:
-        data = self.coordinator.data
-        return data.raw.get(self._sensor.address) if data else None
+        return self._data_raw(self._sensor.address)
 
     @property
     def available(self) -> bool:
         """Unavailable if polling failed, the read failed or the probe is missing."""
         raw = self._raw
+        if self._sensor.function(self._data_raw(self._sensor.function_address)) == "unused":
+            return False
         return (
             super().available and raw is not None and self._sensor.convert(raw) is not None
         )
 
     @property
-    def native_value(self) -> float | None:
+    def native_value(self) -> float | str | None:
         raw = self._raw
         return None if raw is None else self._sensor.convert(raw)
