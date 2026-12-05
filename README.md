@@ -84,8 +84,8 @@ Problem sensors (binary, on = problem):
 | Fault — any fault code active (registers 5.0.27–5.0.30) | on | `active_bits`, e.g. `{"5.0.27": [0, 2]}` |
 | Notice — any notice / pop-up active, e.g. ash, battery, stove hot (5.0.21–5.0.24) | on | `active_bits` |
 
-The meaning of each bit is in the vendor's `para_export.xml`; the integration
-shows the bit numbers only.
+If the vendor file `para_export.xml` is available (see below), the attribute
+`active` additionally lists the texts, e.g. `F01 Fühlerbruch Thermoelement Brennraum`.
 
 Temperatures use `state_class: measurement`, so they appear in long-term statistics.
 A temperature probe that is not connected (raw value 13500) is shown as
@@ -117,8 +117,9 @@ disconnects, to keep the load on the controller low.
 
 ### Parameter names from the firmware file (optional)
 
-**You don't need this for the built-in sensors.** It only helps when you want to
-add *more* values as custom parameters.
+**You don't need this for the built-in sensors.** It helps when you want to add
+*more* values as custom parameters, and it provides the texts of active faults
+and notices.
 
 The controller only sends numbers: an address such as `5.0.12` and a raw value.
 It does not say what the value means, its unit or its scaling. That information
@@ -134,8 +135,10 @@ If you have the file:
    *File editor* or *Samba* add-on).
 2. Open **Configure** on the integration. A new menu entry
    **Add parameter by name (para_export.xml)** appears.
-3. Pick a parameter from the list by its name — address, factor and unit are
-   filled in automatically. Check the values and save.
+3. Pick a parameter from the list by its name — address, factor, sign and unit
+   are filled in automatically. Check the values and save.
+4. The *Fault* and *Notice* sensors show the texts of active codes in the
+   attribute `active` (after the integration has reloaded).
 
 Without the file, you can still add any parameter under
 **Add custom parameter**, but you have to know its address and scaling yourself.

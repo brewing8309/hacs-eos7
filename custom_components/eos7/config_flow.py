@@ -268,11 +268,13 @@ class Eos7OptionsFlow(OptionsFlow):
             m, i, p = (int(x) for x in user_input[CONF_LEXICON_PARAM].split("."))
             d = self._lexicon[(m, i, p)]
             self._prefill = {
-                CS_NAME: d.name or f"{m}.{i}.{p}",
+                CS_NAME: d.name or d.symbol or f"{m}.{i}.{p}",
+                CS_NODE: d.node,
                 CS_MODULE: m,
                 CS_INSTANCE: i,
                 CS_PARAMETER: p,
-                CS_FACTOR: d.factor,
+                CS_FACTOR: round(d.multiplier, 6),
+                CS_SIGNED: d.signed,
                 CS_UNIT: d.unit,
             }
             if d.unit in ("°C", "°F"):

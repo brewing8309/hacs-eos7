@@ -62,5 +62,17 @@ class Eos7BinaryEntity(CoordinatorEntity[Eos7Coordinator], BinarySensorEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Set bits per register, e.g. {"5.0.27": [0, 2]}."""
-        return {"active_bits": self._bits or {}}
+        """Set bits per register and, with para_export.xml, their texts."""
+        bits = self._bits or {}
+        attrs: dict[str, Any] = {"active_bits": bits}
+        lex = self.coordinator.lexicon
+        if lex is not None:
+            texts: list[str] = []
+            for reg, idx in bits.items():
+                m, i, p = (int(x) for x in reg.split("."))
+                d = lex.get((m, i, p))
+                texts += [
+                    (d.options.get(b) if d else None) or f"{reg} bit {b}" for b in idx
+                ]
+            attrs["active"] = texts
+        return attrs

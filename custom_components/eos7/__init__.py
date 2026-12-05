@@ -5,8 +5,14 @@ from __future__ import annotations
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_ENABLED_DEFAULTS, NEW_DEFAULTS
+from .const import (
+    CONF_ENABLED_DEFAULTS,
+    CONF_LEXICON_PATH,
+    DEFAULT_LEXICON_PATH,
+    NEW_DEFAULTS,
+)
 from .coordinator import Eos7ConfigEntry, Eos7Coordinator
+from .lexicon import async_load_lexicon
 
 PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
 CURRENT_MINOR = max(NEW_DEFAULTS)
@@ -15,6 +21,9 @@ CURRENT_MINOR = max(NEW_DEFAULTS)
 async def async_setup_entry(hass: HomeAssistant, entry: Eos7ConfigEntry) -> bool:
     """Set up an EOS 7 from a config entry."""
     coordinator = Eos7Coordinator(hass, entry)
+    coordinator.lexicon = await async_load_lexicon(
+        hass, entry.options.get(CONF_LEXICON_PATH, DEFAULT_LEXICON_PATH)
+    )
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     entry.async_on_unload(entry.add_update_listener(_async_reload))

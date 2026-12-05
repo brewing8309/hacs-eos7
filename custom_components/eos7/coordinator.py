@@ -11,7 +11,7 @@ from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
-from pyeos7 import AuthError, Eos7Error, Gecan
+from pyeos7 import AuthError, Eos7Error, Gecan, Lexicon
 
 from .const import (
     CONF_CUSTOM_SENSORS,
@@ -92,6 +92,8 @@ class Eos7Coordinator(DataUpdateCoordinator[Eos7Data]):
         self.port: int = entry.data[CONF_PORT]
         self.sensors = sensors_from_options(dict(entry.options))
         self.binaries = binaries_from_options(dict(entry.options))
+        #: Optional para_export.xml, used for fault/notice texts.
+        self.lexicon: Lexicon | None = None
 
     @property
     def addresses(self) -> list[Address]:

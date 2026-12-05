@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from homeassistant.core import HomeAssistant
-from pyeos7 import Lexicon, load_lexicon
+from pyeos7 import EOS7_NODE, Lexicon, load_lexicon
 
 
 async def async_load_lexicon(hass: HomeAssistant, rel_path: str) -> Lexicon | None:
@@ -18,7 +18,7 @@ async def async_load_lexicon(hass: HomeAssistant, rel_path: str) -> Lexicon | No
         if not path.is_file():
             return None
         try:
-            return load_lexicon(path)
+            return load_lexicon(path, node=EOS7_NODE)
         except Exception:  # noqa: BLE001 - any parse error means "no lexicon"
             return None
 

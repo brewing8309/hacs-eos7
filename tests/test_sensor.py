@@ -210,3 +210,23 @@ async def test_binary_disabled_in_options(hass: HomeAssistant, fake_gecan) -> No
     ids = {e.unique_id for e in er.async_entries_for_config_entry(reg, entry.entry_id)}
     assert "192.0.2.24:5434_fault" in ids
     assert "192.0.2.24:5434_notice" not in ids
+
+
+async def test_fault_texts_from_lexicon(hass: HomeAssistant, fake_gecan, tmp_path) -> None:
+    hass.config.config_dir = str(tmp_path)
+    (tmp_path / "eos7").mkdir()
+    (tmp_path / "eos7" / "para_export.xml").write_text(
+        """<gecanNetwork><node id="23"><module id="5"><instance id="0">
+        <parameter id="27"><name>EOS7_COM_ERROR1</name><factor>1</factor>
+        <unitSymbol>BITFELD</unitSymbol><view id="0"><options>
+        <option id="0">F01 Fühlerbruch Thermoelement Brennraum</option>
+        </options></view></parameter></instance></module></node></gecanNetwork>""",
+        encoding="utf-8",
+    )
+    fake_gecan.values[(23, 5, 0, 27)] = 0b101
+    await _setup(hass, lexicon_path="eos7/para_export.xml")
+    fault = hass.states.get(_beid(hass, "fault"))
+    assert fault.attributes["active"] == [
+        "F01 Fühlerbruch Thermoelement Brennraum",
+        "5.0.27 bit 2",
+    ]

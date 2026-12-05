@@ -147,11 +147,21 @@ async def test_options_add_edit_remove_custom(hass: HomeAssistant) -> None:
     assert entry.options[CONF_CUSTOM_SENSORS] == []
 
 
-LEXICON = """<?xml version="1.0"?>
-<parameters>
-  <parameter module="5" instance="0" parameter="12" name="Kesselsoll" factor="0.1" unitSymbol="°C"/>
-  <parameter module="6" instance="0" parameter="1" name="Mode" factor="1"/>
-</parameters>
+LEXICON = """<?xml version="1.0" encoding="UTF-8"?>
+<gecanNetwork>
+  <node id="23" system_type="20">
+    <module id="5"><instance id="0">
+      <parameter id="12">
+        <name>EOS7_COM_KESSEL_SOLL</name><minValue>-300</minValue><maxValue>1200</maxValue>
+        <factor>10</factor><unit nr="0"> °C</unit><unitSymbol>UNIT_CELSIUS</unitSymbol>
+        <view id="0"><name>KSoll</name><longName>Kesselsoll</longName></view>
+      </parameter>
+    </instance></module>
+    <module id="6"><instance id="0">
+      <parameter id="1"><name>EOS7_MODE</name><factor>1</factor><view id="0"><name>Mode</name></view></parameter>
+    </instance></module>
+  </node>
+</gecanNetwork>
 """
 
 
@@ -172,6 +182,8 @@ async def test_options_add_from_lexicon(hass: HomeAssistant, tmp_path) -> None:
     defaults = {k.schema: k.default() for k in result["data_schema"].schema if callable(getattr(k, "default", None))}
     assert defaults["name"] == "Kesselsoll"
     assert defaults["factor"] == 0.1
+    assert defaults["signed"] is True
+    assert defaults["unit"] == "°C"
     assert defaults["device_class"] == "temperature"
     result = await hass.config_entries.options.async_configure(result["flow_id"], defaults)
     result = await _menu(hass, result["flow_id"], "save")
